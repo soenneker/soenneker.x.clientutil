@@ -46,8 +46,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Kiota.BearerAuthenticationProvider" Version="11.0.71" />
+        <PackageReference Include="Soenneker.Kiota.BearerAuthenticationProvider" Version="11.0.72" />
         <PackageReference Include="Soenneker.X.Client" Version="11.0.379" />
-        <PackageReference Include="Soenneker.X.OpenApiClient" Version="11.0.341" />
+        <PackageReference Include="Soenneker.X.OpenApiClient" Version="11.0.342" />
     </ItemGroup>
 </Project>
