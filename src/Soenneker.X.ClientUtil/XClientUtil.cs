@@ -18,26 +18,21 @@ public sealed class XClientUtil : IXClientUtil
 {
     private const string ApiHost = "api.x.com";
 
-    private readonly IXHttpClient _httpClientUtil;
-    private readonly string _bearerToken;
-
     private readonly AsyncSingleton<XOpenApiClient> _client;
 
     public XClientUtil(IXHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _httpClientUtil = httpClientUtil;
-        _bearerToken = configuration["X:BearerToken"] ?? configuration.GetStringStrict("X:ApiKey");
+        string bearerToken = configuration["X:BearerToken"] ?? configuration.GetStringStrict("X:ApiKey");
 
-        // No closure: method group
-        _client = new AsyncSingleton<XOpenApiClient>(CreateClient);
+        _client = new AsyncSingleton<XOpenApiClient>((httpClientUtil, bearerToken), CreateClient);
     }
 
-    private async ValueTask<XOpenApiClient> CreateClient(CancellationToken token)
+    private static async ValueTask<XOpenApiClient> CreateClient(object state, CancellationToken token)
     {
-        HttpClient httpClient = await _httpClientUtil.Get(token)
-                                                     .NoSync();
+        var (httpClientUtil, bearerToken) = ((IXHttpClient, string))state;
+        HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
-        var requestAdapter = new HttpClientRequestAdapter(new BearerAuthenticationProvider(_bearerToken, ApiHost), httpClient: httpClient);
+        var requestAdapter = new HttpClientRequestAdapter(new BearerAuthenticationProvider(bearerToken, ApiHost), httpClient: httpClient);
 
         return new XOpenApiClient(requestAdapter);
     }
